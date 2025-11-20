@@ -1,0 +1,5 @@
+# This ensures the buggy.ts file changes during runtime aren't committed
+# But keep it in git initially
+# (Uncomment the line below if you want to ignore runtime changes)
+# src/exercises/buggy.ts
+
