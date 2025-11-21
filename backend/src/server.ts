@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { resetEnv } from "./env/reset";
-import { getEnvState } from "./env/state";
+import { getObservation } from "./env/state";
 import { stepEnv } from "./env/step";
 
 const app = express();
@@ -10,13 +10,13 @@ app.use(express.json());
 
 app.post("/reset", async (_req, res) => {
   await resetEnv();
-  const state = await getEnvState();
-  res.json(state);
+  const observation = await getObservation();
+  res.json(observation);
 });
 
 app.get("/state", async (_req, res) => {
-  const state = await getEnvState();
-  res.json(state);
+  const observation = await getObservation();
+  res.json(observation);
 });
 
 app.post("/step", async (req, res) => {

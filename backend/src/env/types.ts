@@ -1,5 +1,5 @@
-export type EnvState = {
-  code: string;
+export type EnvObservation = {
+  fileContents: string;
   testsPassed: number;
   testsFailed: number;
   lastOutput: string;
@@ -10,8 +10,14 @@ export type StepAction = {
 };
 
 export type StepResult = {
-  state: EnvState;
+  observation: EnvObservation;
   reward: number;
   done: boolean;
+  truncated: boolean;
+  info: {
+    step: number;
+    testsPassed: number;
+    testsFailed: number;
+  };
 };
 

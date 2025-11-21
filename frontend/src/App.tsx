@@ -2,33 +2,41 @@ import { useEffect, useState } from "react";
 import { resetEnv, getState, stepEnv } from "./api/envClient";
 import "./App.css";
 
-type EnvState = {
-  code: string;
+type EnvObservation = {
+  fileContents: string;
   testsPassed: number;
   testsFailed: number;
   lastOutput: string;
 };
 
 type StepResult = {
-  state: EnvState;
+  observation: EnvObservation;
   reward: number;
   done: boolean;
+  truncated: boolean;
+  info: {
+    step: number;
+    testsPassed: number;
+    testsFailed: number;
+  };
 };
 
 function App() {
-  const [envState, setEnvState] = useState<EnvState | null>(null);
+  const [observation, setObservation] = useState<EnvObservation | null>(null);
   const [editorText, setEditorText] = useState("");
   const [lastReward, setLastReward] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  const [truncated, setTruncated] = useState(false);
+  const [stepCount, setStepCount] = useState(0);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     (async () => {
       setLoading(true);
       await resetEnv();
-      const state = await getState();
-      setEnvState(state);
-      setEditorText(state.code);
+      const obs = await getState();
+      setObservation(obs);
+      setEditorText(obs.fileContents);
       setLoading(false);
     })();
   }, []);
@@ -36,25 +44,29 @@ function App() {
   async function handleReset() {
     setLoading(true);
     await resetEnv();
-    const state = await getState();
-    setEnvState(state);
-    setEditorText(state.code);
+    const obs = await getState();
+    setObservation(obs);
+    setEditorText(obs.fileContents);
     setLastReward(null);
     setDone(false);
+    setTruncated(false);
+    setStepCount(0);
     setLoading(false);
   }
 
   async function handleStep() {
-    if (!envState) return;
+    if (!observation) return;
     setLoading(true);
     const result: StepResult = await stepEnv(editorText);
-    setEnvState(result.state);
+    setObservation(result.observation);
     setLastReward(result.reward);
     setDone(result.done);
+    setTruncated(result.truncated);
+    setStepCount(result.info.step);
     setLoading(false);
   }
 
-  if (!envState) return <div className="loading">Loading environment…</div>;
+  if (!observation) return <div className="loading">Loading environment…</div>;
 
   return (
     <div className="app-container">
@@ -87,12 +99,16 @@ function App() {
           </div>
           <div className="state-info">
             <div className="state-item">
+              <span className="label">Step:</span>
+              <span className="value">{stepCount}</span>
+            </div>
+            <div className="state-item">
               <span className="label">Tests Passed:</span>
-              <span className="value success">{envState.testsPassed}</span>
+              <span className="value success">{observation.testsPassed}</span>
             </div>
             <div className="state-item">
               <span className="label">Tests Failed:</span>
-              <span className="value error">{envState.testsFailed}</span>
+              <span className="value error">{observation.testsFailed}</span>
             </div>
             <div className="state-item">
               <span className="label">Last Reward:</span>
@@ -104,11 +120,17 @@ function App() {
                 {done ? "Yes ✅" : "No"}
               </span>
             </div>
+            <div className="state-item">
+              <span className="label">Truncated:</span>
+              <span className={`value ${truncated ? "error" : ""}`}>
+                {truncated ? "Yes (Max Steps)" : "No"}
+              </span>
+            </div>
           </div>
           <div className="test-output-section">
             <h3>Test Output</h3>
             <pre className="test-output">
-              {envState.lastOutput || "(no test output yet)"}
+              {observation.lastOutput || "(no test output yet)"}
             </pre>
           </div>
         </div>

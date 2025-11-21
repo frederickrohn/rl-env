@@ -1,23 +1,51 @@
 import fs from "fs/promises";
 import { BUGGY_FILE } from "./filePaths";
-import type { EnvState } from "./types";
+import type { EnvObservation } from "./types";
 
-// naive in-memory cache for last test result
-let lastState: Omit<EnvState, "code"> = {
+const MAX_STEPS = 10;
+
+let stepCount = 0;
+let lastPassCount = 0;
+let lastTestState = {
   testsPassed: 0,
   testsFailed: 0,
   lastOutput: ""
 };
 
-export function updateLastTestState(partial: Partial<typeof lastState>) {
-  lastState = { ...lastState, ...partial };
+export function updateLastTestState(partial: Partial<typeof lastTestState>) {
+  lastTestState = { ...lastTestState, ...partial };
 }
 
-export async function getEnvState(): Promise<EnvState> {
-  const code = await fs.readFile(BUGGY_FILE, "utf8");
+export function resetCounters() {
+  stepCount = 0;
+  lastPassCount = 0;
+}
+
+export function incrementStep() {
+  stepCount += 1;
+}
+
+export function getStepCount() {
+  return stepCount;
+}
+
+export function getLastPassCount() {
+  return lastPassCount;
+}
+
+export function setLastPassCount(count: number) {
+  lastPassCount = count;
+}
+
+export function getMaxSteps() {
+  return MAX_STEPS;
+}
+
+export async function getObservation(): Promise<EnvObservation> {
+  const fileContents = await fs.readFile(BUGGY_FILE, "utf8");
   return {
-    code,
-    ...lastState
+    fileContents,
+    ...lastTestState
   };
 }
 

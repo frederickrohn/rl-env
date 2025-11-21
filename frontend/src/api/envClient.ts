@@ -1,3 +1,4 @@
+// in prod, this should be in an .env file, but for now we leave it here
 const BASE_URL = "http://localhost:4000";
 
 export async function resetEnv() {
