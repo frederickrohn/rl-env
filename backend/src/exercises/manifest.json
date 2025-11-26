@@ -1,0 +1,21 @@
+{
+  "exercises": [
+    {
+      "taskId": "sum_function_basic",
+      "name": "Sum Function",
+      "description": "Fix the sum function to correctly add numbers in an array",
+      "prompt": "Fix the sum function. The current implementation uses subtraction instead of addition. Change it to correctly sum all numbers in the array. The function should return the sum of all numbers in the input array.",
+      "difficulty": "easy",
+      "files": {
+        "code": "buggy.ts",
+        "original": "buggy.original.ts",
+        "test": "buggy.test.ts"
+      },
+      "hints": [
+        "Check the reduce function operation",
+        "The bug is in the mathematical operation (should be addition, not subtraction)"
+      ]
+    }
+  ]
+}
+

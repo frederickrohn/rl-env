@@ -2,6 +2,7 @@ import { exec } from "child_process";
 import { promisify } from "util";
 import path from "path";
 import { updateLastTestState } from "./state";
+import { getSessionState } from "./sessionState";
 
 const execAsync = promisify(exec);
 
@@ -35,18 +36,27 @@ function parseVitestOutput(output: string): { testsPassed: number; testsFailed: 
   throw new Error(`Could not parse Tests line: ${testsLine}`);
 }
 
-export async function runTests(): Promise<{
+/**
+ * Run tests for a specific session
+ */
+export async function runTests(sessionId: string): Promise<{
   testsPassed: number;
   testsFailed: number;
   output: string;
 }> {
-  const projectRoot = path.join(__dirname, "..", "..");
+  const state = getSessionState(sessionId);
+  if (!state) {
+    throw new Error(`Session not found: ${sessionId}`);
+  }
+  
+  // Run tests from the session directory
+  const sessionDir = state.sessionDir;
   let output = "";
   
   try {
     const { stdout, stderr } = await execAsync(
       "npx vitest run --reporter=verbose",
-      { cwd: projectRoot, env: { ...process.env, CI: "true" } }
+      { cwd: sessionDir, env: { ...process.env, CI: "true" } }
     );
     output = stdout + stderr;
   } catch (error: any) {
@@ -56,7 +66,7 @@ export async function runTests(): Promise<{
   
   const { testsPassed, testsFailed } = parseVitestOutput(output);
   
-  updateLastTestState({ testsPassed, testsFailed, lastOutput: output });
+  updateLastTestState(sessionId, { testsPassed, testsFailed, lastOutput: output });
   
   return { testsPassed, testsFailed, output };
 }

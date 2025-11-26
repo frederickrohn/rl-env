@@ -1,5 +1,4 @@
 import fs from "fs/promises";
-import { BUGGY_FILE } from "./filePaths";
 import { runTests } from "./runTests";
 import type { StepAction, StepResult } from "./types";
 import { 
@@ -10,22 +9,40 @@ import {
   setLastPassCount,
   getMaxSteps 
 } from "./state";
+import { getSessionState } from "./sessionState";
 
-export async function stepEnv(action: StepAction): Promise<StepResult> {
-  await fs.writeFile(BUGGY_FILE, action.newCode, "utf8");
+/**
+ * Execute a step for a specific session
+ */
+export async function stepEnv(
+  sessionId: string,
+  action: StepAction
+): Promise<StepResult> {
+  const state = getSessionState(sessionId);
+  if (!state) {
+    throw new Error(`Session not found: ${sessionId}`);
+  }
   
-  const { testsPassed, testsFailed } = await runTests();
+  // Write code to session-specific file
+  await fs.writeFile(state.buggyFile, action.newCode, "utf8");
   
-  const reward = testsPassed - getLastPassCount();
-  setLastPassCount(testsPassed);
+  // Run tests for this session
+  const { testsPassed, testsFailed } = await runTests(sessionId);
   
-  incrementStep();
-  const step = getStepCount();
+  // Calculate reward (improvement-based)
+  const reward = testsPassed - getLastPassCount(sessionId);
+  setLastPassCount(sessionId, testsPassed);
   
+  // Increment step
+  incrementStep(sessionId);
+  const step = getStepCount(sessionId);
+  
+  // Check if done
   const done = testsFailed === 0;
   const truncated = !done && step >= getMaxSteps();
   
-  const observation = await getObservation();
+  // Get observation
+  const observation = await getObservation(sessionId);
   
   const info = {
     step,

@@ -6,9 +6,13 @@
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "mcp:http": "ts-node-dev --respawn --transpile-only src/mcp-http-server.ts",
+    "mcp:http:prod": "node dist/mcp-http-server.js",
+    "generate-dataset": "ts-node scripts/generate-dataset.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.23.0",
     "cors": "^2.8.5",
     "express": "^4.19.2"
   },
@@ -21,4 +25,3 @@
     "vitest": "^2.0.0"
   }
 }
-
